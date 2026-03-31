@@ -1,9 +1,11 @@
+using Mirror.Examples.Common.Controllers.Player;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
 public class Player : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 6f;
+    [SerializeField] private float jumpHeight = 1.5f;
     [SerializeField] private float gravity = -9.81f;
     [SerializeField] private float sensitivity = 180f;
     [SerializeField] private Transform cameraPivot;
@@ -12,6 +14,8 @@ public class Player : MonoBehaviour
     private float verticalVelocity;
     private float yaw;
     private float pitch;
+
+    private float jumpCount;
 
     private void Awake()
     {
@@ -52,6 +56,7 @@ public class Player : MonoBehaviour
 
     private void Move()
     {
+
         float horizontal = Input.GetAxisRaw("Horizontal");
         float vertical = Input.GetAxisRaw("Vertical");
 
@@ -63,9 +68,19 @@ public class Player : MonoBehaviour
             verticalVelocity = -2f;
         }
 
+        if (Input.GetButtonDown("Jump") && jumpCount != 1)
+        {
+            verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            jumpCount++;
+        }
+        if(characterController.isGrounded){
+            jumpCount = 0;
+        }
+
         verticalVelocity += gravity * Time.deltaTime;
         worldMove.y = verticalVelocity;
 
         characterController.Move(worldMove * Time.deltaTime);
+
     }
 }
